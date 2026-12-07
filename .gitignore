@@ -1,0 +1,13 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Executável de exportação (a pasta build/ fica no repositório)
+build/*
+!build/.gitkeep
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.tmp
+*~

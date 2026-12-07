@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://x5ya7p3d6k2mw"]
+
+[ext_resource type="Script" uid="uid://m3nq5c9t4z8jk" path="res://scripts/energy_core.gd" id="1_core"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_core"]
+radius = 0.28
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_core"]
+albedo_color = Color(0.35, 0.9, 1, 1)
+emission_enabled = true
+emission = Color(0.15, 0.85, 1, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="SphereMesh" id="SphereMesh_core"]
+radius = 0.28
+height = 0.56
+material = SubResource("StandardMaterial3D_core")
+
+[node name="EnergyCore" type="Area3D" groups=["energy_core"]]
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("1_core")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_core")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("SphereMesh_core")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

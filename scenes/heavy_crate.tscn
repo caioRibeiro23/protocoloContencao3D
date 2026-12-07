@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://w4xz6n2c5j9kv"]
+
+[ext_resource type="Script" uid="uid://k2mp4b8s3y7hj" path="res://scripts/heavy_crate.gd" id="1_crate"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_crate"]
+size = Vector3(1.2, 1.2, 1.2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_crate"]
+albedo_color = Color(0.32, 0.34, 0.38, 1)
+metallic = 0.55
+roughness = 0.45
+
+[sub_resource type="BoxMesh" id="BoxMesh_crate"]
+size = Vector3(1.2, 1.2, 1.2)
+material = SubResource("StandardMaterial3D_crate")
+
+[node name="HeavyCrate" type="RigidBody3D" groups=["heavy_prop"]]
+collision_layer = 8
+collision_mask = 15
+mass = 45.0
+lock_rotation = true
+script = ExtResource("1_crate")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_crate")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_crate")

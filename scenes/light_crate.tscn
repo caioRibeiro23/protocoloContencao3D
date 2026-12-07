@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://v3wy5m9b4h8ju"]
+
+[ext_resource type="Script" uid="uid://j9kn3a7r2x6gh" path="res://scripts/light_crate.gd" id="1_crate"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_crate"]
+size = Vector3(0.55, 0.7, 0.55)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_crate"]
+albedo_color = Color(0.62, 0.46, 0.28, 1)
+roughness = 0.75
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_crate"]
+top_radius = 0.22
+bottom_radius = 0.22
+height = 0.7
+material = SubResource("StandardMaterial3D_crate")
+
+[node name="LightCrate" type="RigidBody3D" groups=["light_prop"]]
+collision_layer = 8
+collision_mask = 15
+mass = 2.0
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 4
+script = ExtResource("1_crate")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_crate")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+mesh = SubResource("CylinderMesh_crate")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
