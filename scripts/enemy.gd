@@ -49,7 +49,46 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	pass
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+
+	if not patrol_points.is_empty() and nav_agent.is_navigation_finished():
+		patrol_index = (patrol_index + 1) % patrol_points.size()
+		nav_agent.target_position = patrol_points[patrol_index].global_position
+
+	_move_along_path(patrol_speed, delta)
+	move_and_slide()
+	_update_motor_audio()
+
+
+func _move_along_path(speed: float, delta: float) -> void:
+	if nav_agent.is_navigation_finished():
+		velocity.x = 0.0
+		velocity.z = 0.0
+		return
+
+	var next_pos := nav_agent.get_next_path_position()
+	var direction := Vector3(next_pos.x - global_position.x, 0.0, next_pos.z - global_position.z)
+	if direction.length() > 0.01:
+		direction = direction.normalized()
+		velocity.x = direction.x * speed
+		velocity.z = direction.z * speed
+		# Em 3D na Godot, a frente do nó aponta para -Z, por isso usamos -direction.
+		var target_angle := atan2(-direction.x, -direction.z)
+		rotation.y = lerp_angle(rotation.y, target_angle, 8.0 * delta)
+	else:
+		velocity.x = 0.0
+		velocity.z = 0.0
+
+
+func _update_motor_audio() -> void:
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	if horizontal_speed > 0.1:
+		if motor_audio.stream != null and not motor_audio.playing:
+			motor_audio.play()
+	else:
+		if motor_audio.playing:
+			motor_audio.stop()
 
 
 func _on_detection_area_body_entered(body: Node3D) -> void:
