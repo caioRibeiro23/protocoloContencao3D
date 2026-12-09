@@ -16,6 +16,8 @@ ambient_light_energy = 0.28
 tonemap_mode = 2
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_lab"]
+vertices = PackedVector3Array(-5.8, 3.6, -3.65, -5.8, 3.6, 3.85, 5.7, 3.6, 3.85, 5.7, 3.6, -3.65, 0.9499998, 0.35, 4.6, -0.8000002, 0.35, 4.6, -1.5500002, 0.35, 4.85, -1.5500002, 0.35, 11.6, 1.6999998, 0.35, 11.6, 1.6999998, 0.35, 4.85, 0.9499998, 0.35, 3.6, -0.8000002, 0.35, 3.6, 5.2, 0.35, 3.35, 5.2, 0.35, -3.15, -5.3, 0.35, -3.15, -5.3, 0.35, 3.35)
+polygons = [PackedInt32Array(3, 2, 0), PackedInt32Array(0, 2, 1), PackedInt32Array(4, 9, 5), PackedInt32Array(5, 9, 6), PackedInt32Array(6, 9, 8), PackedInt32Array(6, 8, 7), PackedInt32Array(5, 11, 4), PackedInt32Array(4, 11, 10), PackedInt32Array(10, 11, 12), PackedInt32Array(12, 11, 15), PackedInt32Array(12, 15, 14), PackedInt32Array(12, 14, 13)]
 agent_height = 1.8
 agent_radius = 0.45
 
