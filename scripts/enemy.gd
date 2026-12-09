@@ -52,13 +52,108 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 
-	if not patrol_points.is_empty() and nav_agent.is_navigation_finished():
-		patrol_index = (patrol_index + 1) % patrol_points.size()
-		nav_agent.target_position = patrol_points[patrol_index].global_position
+	match current_state:
+		State.PATROL:
+			_state_patrol(delta)
+		State.INVESTIGATE:
+			_state_investigate(delta)
+		State.CHASE:
+			_state_chase(delta)
 
-	_move_along_path(patrol_speed, delta)
 	move_and_slide()
 	_update_motor_audio()
+
+
+func _state_patrol(delta: float) -> void:
+	if _can_see_player():
+		_enter_chase()
+		return
+
+	if not patrol_points.is_empty():
+		var target := patrol_points[patrol_index].global_position
+		var flat_dist := Vector2(global_position.x - target.x, global_position.z - target.z).length()
+		if nav_agent.is_navigation_finished() or flat_dist <= 0.8:
+			patrol_index = (patrol_index + 1) % patrol_points.size()
+			nav_agent.target_position = patrol_points[patrol_index].global_position
+
+	_move_along_path(patrol_speed, delta)
+
+
+func _state_investigate(delta: float) -> void:
+	if _can_see_player():
+		_enter_chase()
+		return
+
+	if nav_agent.is_navigation_finished():
+		velocity.x = 0.0
+		velocity.z = 0.0
+		wait_timer -= delta
+		if wait_timer <= 0.0:
+			_return_to_patrol()
+	else:
+		_move_along_path(patrol_speed, delta)
+
+
+func _state_chase(delta: float) -> void:
+	if player == null:
+		_return_to_patrol()
+		return
+
+	nav_agent.target_position = player.global_position
+	if _can_see_player():
+		lose_sight_timer = lose_sight_time
+	else:
+		lose_sight_timer -= delta
+		if lose_sight_timer <= 0.0:
+			_return_to_patrol()
+			return
+
+	_move_along_path(chase_speed, delta)
+
+
+func _enter_chase() -> void:
+	current_state = State.CHASE
+	lose_sight_timer = lose_sight_time
+	if player != null:
+		nav_agent.target_position = player.global_position
+
+
+func alert() -> void:
+	_enter_chase()
+
+
+func _can_see_player() -> bool:
+	if player == null:
+		return false
+
+	var flat_to_player := Vector3(player.global_position.x - global_position.x, 0.0, player.global_position.z - global_position.z)
+	if flat_to_player.length() > vision_range:
+		return false
+
+	if flat_to_player.length() > 0.01:
+		var forward := -global_transform.basis.z
+		var flat_forward := Vector3(forward.x, 0.0, forward.z).normalized()
+		if flat_forward.angle_to(flat_to_player.normalized()) > deg_to_rad(vision_angle_deg * 0.5):
+			return false
+
+	# VisionRayCast usa só a máscara world (layer 1): se colidir, há uma parede no caminho.
+	vision_ray.target_position = vision_ray.to_local(player.global_position + Vector3(0.0, 1.0, 0.0))
+	vision_ray.force_raycast_update()
+	return not vision_ray.is_colliding()
+
+
+func _return_to_patrol() -> void:
+	current_state = State.PATROL
+	if not patrol_points.is_empty():
+		nav_agent.target_position = patrol_points[patrol_index].global_position
+
+
+func hear(sound_position: Vector3) -> void:
+	if current_state == State.CHASE:
+		return
+	current_state = State.INVESTIGATE
+	nav_agent.target_position = sound_position
+	wait_timer = investigate_wait_time
 
 
 func _move_along_path(speed: float, delta: float) -> void:
