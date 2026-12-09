@@ -11,10 +11,12 @@ extends CharacterBody3D
 var stamina: float = 100.0
 var noise_timer: float = 0.0
 
-@onready var stamina_bar: ProgressBar = $HUD/StaminaBar
-
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+
+
+@onready var stamina_bar: ProgressBar = $HUD/StaminaBar
 @onready var head: Node3D = $Head
+@onready var flashlight: SpotLight3D = $Head/Flashlight
 
 
 func _ready() -> void:
@@ -23,6 +25,10 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# F liga e desliga o SpotLight que já está na cabeça.
+	if event.is_action_pressed("flashlight"):
+		flashlight.visible = not flashlight.visible
+		return
 	# Esc devolve o mouse para conseguir parar o jogo. Esc de novo prende outra vez.
 	if event.is_action_pressed("ui_cancel"):
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -70,6 +76,8 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0.0, move_speed)
 
 	move_and_slide()
+	if flashlight.visible:
+		_alert_enemy_with_beam()
 
 
 # Enquanto corre, avisa o robô se ele estiver perto. O método hear é do integrante 2.
@@ -84,3 +92,23 @@ func _alert_nearby_enemy(delta: float) -> void:
 		return
 	noise_timer = 0.5
 	enemy.hear(global_position)
+
+# Feixe no robô, sem parede na frente, pede perseguição. O alert() é do integrante 2.
+func _alert_enemy_with_beam() -> void:
+	var enemy := get_tree().get_first_node_in_group("enemy")
+	if enemy == null or not enemy.has_method("alert"):
+		return
+
+	var origin := head.global_position
+	var target: Vector3 = enemy.global_position + Vector3(0.0, 1.0, 0.0)
+	var to_enemy := target - origin
+	if to_enemy.length() > flashlight.spot_range:
+		return
+	if (-head.global_basis.z).angle_to(to_enemy) > deg_to_rad(flashlight.spot_angle):
+		return
+
+	var query := PhysicsRayQueryParameters3D.create(origin, target, 1)
+	if not get_world_3d().direct_space_state.intersect_ray(query).is_empty():
+		return
+
+	enemy.alert()
