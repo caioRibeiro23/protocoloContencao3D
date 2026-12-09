@@ -30,6 +30,7 @@ var patrol_index: int = 0
 var player: CharacterBody3D = null
 var wait_timer: float = 0.0
 var lose_sight_timer: float = 0.0
+var has_caught_player: bool = false
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 @onready var nav_agent: NavigationAgent3D = $NavigationAgent3D
@@ -187,4 +188,9 @@ func _update_motor_audio() -> void:
 
 
 func _on_detection_area_body_entered(body: Node3D) -> void:
-	pass
+	if has_caught_player:
+		return
+	if body.is_in_group("player"):
+		has_caught_player = true
+		print("Jogador capturado!")
+		player_caught.emit()
