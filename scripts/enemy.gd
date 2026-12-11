@@ -33,6 +33,9 @@ var lose_sight_timer: float = 0.0
 var has_caught_player: bool = false
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var anim_time: float = 0.0
+var last_pos: Vector3 = Vector3.ZERO
+var stuck_timer: float = 0.0
+var sidestep_sign: float = 1.0
 
 @onready var nav_agent: NavigationAgent3D = $NavigationAgent3D
 @onready var vision_ray: RayCast3D = $VisionRayCast
@@ -49,6 +52,7 @@ var anim_time: float = 0.0
 
 
 func _ready() -> void:
+	last_pos = global_position
 	player = get_tree().get_first_node_in_group("player") as CharacterBody3D
 	var points_node := get_parent().get_node_or_null("PatrolPoints")
 	if points_node != null:
@@ -71,7 +75,9 @@ func _physics_process(delta: float) -> void:
 		State.CHASE:
 			_state_chase(delta)
 
+	last_pos = global_position
 	move_and_slide()
+	_update_stuck_recovery(delta)
 	_update_motor_audio()
 	_update_procedural_animation(delta)
 
@@ -170,6 +176,9 @@ func _move_along_path(speed: float, delta: float) -> void:
 	var direction := Vector3(next_pos.x - global_position.x, 0.0, next_pos.z - global_position.z)
 	if direction.length() > 0.01:
 		direction = direction.normalized()
+		if stuck_timer > 0.2:
+			var side := Vector3(-direction.z, 0.0, direction.x) * sidestep_sign
+			direction = (direction + side * 0.85).normalized()
 		velocity.x = direction.x * speed
 		velocity.z = direction.z * speed
 		# Em 3D na Godot, a frente do nó aponta para -Z, por isso usamos -direction.
@@ -178,6 +187,27 @@ func _move_along_path(speed: float, delta: float) -> void:
 	else:
 		velocity.x = 0.0
 		velocity.z = 0.0
+
+
+func _update_stuck_recovery(delta: float) -> void:
+	var desired_speed := Vector2(velocity.x, velocity.z).length()
+	if desired_speed < 0.2 or nav_agent.is_navigation_finished():
+		stuck_timer = 0.0
+		return
+
+	var moved := Vector2(global_position.x - last_pos.x, global_position.z - last_pos.z).length()
+	if moved < 0.35 * delta:
+		stuck_timer += delta
+		if stuck_timer >= 1.2:
+			stuck_timer = 0.0
+			sidestep_sign = -sidestep_sign
+			if current_state == State.PATROL and not patrol_points.is_empty():
+				patrol_index = (patrol_index + 1) % patrol_points.size()
+				nav_agent.target_position = patrol_points[patrol_index].global_position
+			elif current_state == State.INVESTIGATE:
+				_return_to_patrol()
+	else:
+		stuck_timer = maxf(stuck_timer - delta * 2.0, 0.0)
 
 
 func _update_motor_audio() -> void:
