@@ -2,7 +2,7 @@ extends CharacterBody3D
 
 # Velocidade do olhar.
 @export var mouse_sensitivity: float = 0.003
-# Metros por segundo. Ajuste no inspetor.
+# Metros por segundo
 @export var move_speed: float = 2.0
 
 @export var sprint_speed: float = 5.5
@@ -10,6 +10,8 @@ extends CharacterBody3D
 
 var stamina: float = 100.0
 var noise_timer: float = 0.0
+var nucleos: int = 0
+var saida_liberada: bool = false
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
@@ -17,11 +19,17 @@ var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 @onready var stamina_bar: ProgressBar = $HUD/StaminaBar
 @onready var head: Node3D = $Head
 @onready var flashlight: SpotLight3D = $Head/Flashlight
-
+@onready var nucleos_counter: Label = $HUD/CoreCounter
 
 func _ready() -> void:
 	# Esconde o cursor enquanto a fase está aberta.
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	var reactor := get_parent().get_node_or_null("Reactor/ReactorArea")
+	if reactor:
+		reactor.body_entered.connect(_on_reactor_area_body_entered)
+	var exit_area := get_parent().get_node_or_null("Exit/ExitArea")
+	if exit_area:
+		exit_area.body_entered.connect(_on_exit_area_body_entered)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -112,3 +120,22 @@ func _alert_enemy_with_beam() -> void:
 		return
 
 	enemy.alert()
+
+func collect_nucleo() -> void:
+	nucleos = mini(nucleos + 1, 3)
+	nucleos_counter.text = "Núcleos %d/3" % nucleos
+	
+# Com 3 núcleos no reator, a porta some. Entrar na saída é o próximo tópico.
+func _on_reactor_area_body_entered(body: Node3D) -> void:
+	if body != self or nucleos < 3 or saida_liberada:
+		return
+	saida_liberada = true
+	nucleos_counter.text = "Reator carregado"
+	var door := get_parent().get_node_or_null("Exit/ExitDoor")
+	if door:
+		door.visible = false
+
+func _on_exit_area_body_entered(body: Node3D) -> void:
+	if body != self or not saida_liberada:
+		return
+	get_tree().change_scene_to_file("res://scenes/victory.tscn")

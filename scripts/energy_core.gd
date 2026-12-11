@@ -17,4 +17,7 @@ func _process(delta: float) -> void:
 
 
 func _on_body_entered(body: Node3D) -> void:
-	pass # Replace with function body.
+	if not body.is_in_group("player"):
+		return
+	body.collect_nucleo()
+	queue_free()
