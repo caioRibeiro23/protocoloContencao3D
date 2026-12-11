@@ -13,11 +13,11 @@ extends Node3D
 # res://scenes/title_screen.tscn.
 
 
-# Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	pass # Replace with function body.
+	var enemy := get_tree().get_first_node_in_group("enemy")
+	if enemy != null and enemy.has_signal("player_caught"):
+		enemy.player_caught.connect(_on_enemy_player_caught)
 
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
+func _on_enemy_player_caught() -> void:
+	get_tree().call_deferred("change_scene_to_file", "res://scenes/game_over.tscn")
