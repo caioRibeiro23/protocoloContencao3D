@@ -32,10 +32,20 @@ var wait_timer: float = 0.0
 var lose_sight_timer: float = 0.0
 var has_caught_player: bool = false
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var anim_time: float = 0.0
 
 @onready var nav_agent: NavigationAgent3D = $NavigationAgent3D
 @onready var vision_ray: RayCast3D = $VisionRayCast
 @onready var motor_audio: AudioStreamPlayer3D = $MotorAudio
+@onready var visual_root: Node3D = $VisualRoot
+@onready var torso_pivot: Node3D = $VisualRoot/TorsoPivot
+@onready var head_pivot: Node3D = $VisualRoot/TorsoPivot/HeadPivot
+@onready var left_arm_pivot: Node3D = $VisualRoot/TorsoPivot/LeftArmPivot
+@onready var right_arm_pivot: Node3D = $VisualRoot/TorsoPivot/RightArmPivot
+@onready var left_leg_pivot: Node3D = $VisualRoot/LeftLegPivot
+@onready var right_leg_pivot: Node3D = $VisualRoot/RightLegPivot
+@onready var left_shin_pivot: Node3D = $VisualRoot/LeftLegPivot/ShinPivot
+@onready var right_shin_pivot: Node3D = $VisualRoot/RightLegPivot/ShinPivot
 
 
 func _ready() -> void:
@@ -63,13 +73,10 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	_update_motor_audio()
+	_update_procedural_animation(delta)
 
 
 func _state_patrol(delta: float) -> void:
-	if _can_see_player():
-		_enter_chase()
-		return
-
 	if not patrol_points.is_empty():
 		var target := patrol_points[patrol_index].global_position
 		var flat_dist := Vector2(global_position.x - target.x, global_position.z - target.z).length()
@@ -81,10 +88,6 @@ func _state_patrol(delta: float) -> void:
 
 
 func _state_investigate(delta: float) -> void:
-	if _can_see_player():
-		_enter_chase()
-		return
-
 	if nav_agent.is_navigation_finished():
 		velocity.x = 0.0
 		velocity.z = 0.0
@@ -185,6 +188,50 @@ func _update_motor_audio() -> void:
 	else:
 		if motor_audio.playing:
 			motor_audio.stop()
+
+
+func _update_procedural_animation(delta: float) -> void:
+	if visual_root == null:
+		return
+
+	var horizontal_speed := Vector2(velocity.x, velocity.z).length()
+	var is_chasing := current_state == State.CHASE
+	var blend_speed := 10.0 * delta
+
+	if horizontal_speed > 0.1:
+		anim_time += delta * (3.2 + horizontal_speed * 1.45)
+		var swing := sin(anim_time)
+		var leg_amp := 0.55 if is_chasing else 0.38
+		var arm_amp := 0.5 if is_chasing else 0.3
+
+		visual_root.position.y = lerpf(visual_root.position.y, absf(swing) * 0.05, blend_speed)
+		torso_pivot.rotation.x = lerpf(torso_pivot.rotation.x, -0.22 if is_chasing else -0.07, blend_speed)
+		torso_pivot.rotation.z = lerpf(torso_pivot.rotation.z, swing * 0.04, blend_speed)
+		head_pivot.rotation.x = lerpf(head_pivot.rotation.x, 0.16 if is_chasing else 0.05, blend_speed)
+
+		left_leg_pivot.rotation.x = lerpf(left_leg_pivot.rotation.x, swing * leg_amp, blend_speed)
+		right_leg_pivot.rotation.x = lerpf(right_leg_pivot.rotation.x, -swing * leg_amp, blend_speed)
+		left_shin_pivot.rotation.x = lerpf(left_shin_pivot.rotation.x, -maxf(0.0, -swing) * 0.55, blend_speed)
+		right_shin_pivot.rotation.x = lerpf(right_shin_pivot.rotation.x, -maxf(0.0, swing) * 0.55, blend_speed)
+
+		var arm_forward := 0.35 if is_chasing else 0.12
+		left_arm_pivot.rotation.x = lerpf(left_arm_pivot.rotation.x, arm_forward - swing * arm_amp, blend_speed)
+		right_arm_pivot.rotation.x = lerpf(right_arm_pivot.rotation.x, arm_forward + swing * arm_amp, blend_speed)
+	else:
+		anim_time += delta * 2.0
+		var breath := sin(anim_time)
+
+		visual_root.position.y = lerpf(visual_root.position.y, 0.0, blend_speed)
+		torso_pivot.rotation.x = lerpf(torso_pivot.rotation.x, -0.04 + breath * 0.02, blend_speed)
+		torso_pivot.rotation.z = lerpf(torso_pivot.rotation.z, 0.0, blend_speed)
+		head_pivot.rotation.x = lerpf(head_pivot.rotation.x, 0.04 - breath * 0.03, blend_speed)
+
+		left_leg_pivot.rotation.x = lerpf(left_leg_pivot.rotation.x, 0.0, blend_speed)
+		right_leg_pivot.rotation.x = lerpf(right_leg_pivot.rotation.x, 0.0, blend_speed)
+		left_shin_pivot.rotation.x = lerpf(left_shin_pivot.rotation.x, 0.0, blend_speed)
+		right_shin_pivot.rotation.x = lerpf(right_shin_pivot.rotation.x, 0.0, blend_speed)
+		left_arm_pivot.rotation.x = lerpf(left_arm_pivot.rotation.x, 0.08 + breath * 0.03, blend_speed)
+		right_arm_pivot.rotation.x = lerpf(right_arm_pivot.rotation.x, 0.08 - breath * 0.03, blend_speed)
 
 
 func _on_detection_area_body_entered(body: Node3D) -> void:
