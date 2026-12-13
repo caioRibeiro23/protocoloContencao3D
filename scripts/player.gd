@@ -5,6 +5,9 @@ extends CharacterBody3D
 # Metros por segundo
 @export var move_speed: float = 2.0
 
+@export var throw_impulse: float = 12.0
+@export var hold_follow_speed: float = 15.0
+
 @export var sprint_speed: float = 5.5
 @export var noise_radius: float = 8.0
 
@@ -15,11 +18,14 @@ var saida_liberada: bool = false
 
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
+var held_object: RigidBody3D = null
 
 @onready var stamina_bar: ProgressBar = $HUD/StaminaBar
 @onready var head: Node3D = $Head
 @onready var flashlight: SpotLight3D = $Head/Flashlight
 @onready var nucleos_counter: Label = $HUD/CoreCounter
+@onready var interact_ray: RayCast3D = $Head/InteractRay
+@onready var hold_position: Marker3D = $Head/HoldPosition
 
 func _ready() -> void:
 	# Esconde o cursor enquanto a fase está aberta.
@@ -44,12 +50,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		return
-
+	# Click Esquerdo pega o objeto
+	if event.is_action_pressed("grab"):
+		if held_object == null:
+			_try_grab()
+		else:
+			_throw_held()
+		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		rotate_y(-event.relative.x * mouse_sensitivity)
 		head.rotate_x(-event.relative.y * mouse_sensitivity)
 		# Impede a câmera de virar de ponta-cabeça.
 		head.rotation.x = clampf(head.rotation.x, deg_to_rad(-80.0), deg_to_rad(80.0))
+	
 
 
 func _exit_tree() -> void:
@@ -84,6 +97,18 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0.0, move_speed)
 
 	move_and_slide()
+	#Detecta a caixa pesada e empurra
+	for i in get_slide_collision_count():
+		var collision := get_slide_collision(i)
+		var collider := collision.get_collider()
+		if collider is RigidBody3D and collider.is_in_group("heavy_prop"):
+			if collider.has_method("push"):
+				collider.push(-collision.get_normal())
+	# Puxa o cilindro leve
+	if held_object != null:
+		var to_target := hold_position.global_position - held_object.global_position
+		held_object.linear_velocity = to_target * hold_follow_speed
+		held_object.angular_velocity = Vector3.ZERO
 	if flashlight.visible:
 		_alert_enemy_with_beam()
 
@@ -120,6 +145,25 @@ func _alert_enemy_with_beam() -> void:
 		return
 
 	enemy.alert()
+
+#Função para pegar cilindro
+func _try_grab() -> void:
+	if not interact_ray.is_colliding():
+		return
+	var collider := interact_ray.get_collider()
+	if collider is RigidBody3D and collider.is_in_group("light_prop"):
+		held_object = collider
+		held_object.gravity_scale = 0.0
+		held_object.add_collision_exception_with(self)
+#Função para jogar o cilindro
+func _throw_held() -> void:
+	if held_object == null:
+		return
+	held_object.remove_collision_exception_with(self)
+	held_object.gravity_scale = 1.0
+	held_object.linear_velocity = Vector3.ZERO
+	held_object.apply_central_impulse(-head.global_basis.z * throw_impulse)
+	held_object = null
 
 func collect_nucleo() -> void:
 	nucleos = mini(nucleos + 1, 3)
