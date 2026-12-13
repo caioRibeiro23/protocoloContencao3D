@@ -23,6 +23,9 @@ enum State { PATROL, INVESTIGATE, CHASE }
 @export var vision_angle_deg: float = 70.0
 @export var investigate_wait_time: float = 3.0
 @export var lose_sight_time: float = 4.0
+# Desvio das caixas: só vira para uma direção sem caixa e sem parede.
+@export var avoid_distance: float = 1.5
+@export var avoid_radius: float = 0.4
 
 var current_state: State = State.PATROL
 var patrol_points: Array[Marker3D] = []
@@ -36,6 +39,8 @@ var anim_time: float = 0.0
 var last_pos: Vector3 = Vector3.ZERO
 var stuck_timer: float = 0.0
 var sidestep_sign: float = 1.0
+var _avoid_shape := SphereShape3D.new()
+var _avoid_side: float = 1.0
 
 @onready var nav_agent: NavigationAgent3D = $NavigationAgent3D
 @onready var vision_ray: RayCast3D = $VisionRayCast
@@ -53,6 +58,7 @@ var sidestep_sign: float = 1.0
 
 func _ready() -> void:
 	last_pos = global_position
+	_avoid_shape.radius = avoid_radius
 	player = get_tree().get_first_node_in_group("player") as CharacterBody3D
 	var points_node := get_parent().get_node_or_null("PatrolPoints")
 	if points_node != null:
@@ -176,6 +182,7 @@ func _move_along_path(speed: float, delta: float) -> void:
 	var direction := Vector3(next_pos.x - global_position.x, 0.0, next_pos.z - global_position.z)
 	if direction.length() > 0.01:
 		direction = direction.normalized()
+		direction = _avoid_props(direction)
 		if stuck_timer > 0.2:
 			var side := Vector3(-direction.z, 0.0, direction.x) * sidestep_sign
 			direction = (direction + side * 0.85).normalized()
@@ -187,6 +194,41 @@ func _move_along_path(speed: float, delta: float) -> void:
 	else:
 		velocity.x = 0.0
 		velocity.z = 0.0
+
+
+# Varre uma esfera do tamanho do robô à frente. A máscara diz o que conta como obstáculo:
+# 8 = props (caixas), 9 = props + mundo (paredes, pilares).
+func _sweep_hits(dir: Vector3, mask: int) -> bool:
+	var params := PhysicsShapeQueryParameters3D.new()
+	params.shape = _avoid_shape
+	params.transform = Transform3D(Basis.IDENTITY, global_position + Vector3(0.0, 0.6, 0.0))
+	params.motion = dir * avoid_distance
+	params.collision_mask = mask
+	params.exclude = [get_rid()]
+	var result := get_world_3d().direct_space_state.cast_motion(params)
+	return result.size() >= 2 and result[0] < 1.0
+
+
+# Se há caixa no caminho, procura o menor desvio que esteja livre de caixa E de parede.
+# Se nenhum lado servir, segue reto (o recuo por travamento resolve). Nunca vira para
+# um lado bloqueado. Perto do destino não desvia, para conseguir chegar na caixa que
+# fez barulho.
+func _avoid_props(direction: Vector3) -> Vector3:
+	var to_target := Vector2(nav_agent.target_position.x - global_position.x, nav_agent.target_position.z - global_position.z)
+	if to_target.length() < avoid_distance + 0.3:
+		return direction
+	if not _sweep_hits(direction, 8):
+		return direction
+	var angles: Array[float] = [20.0, 40.0, 60.0, 80.0]
+	for i in angles.size():
+		var angle: float = deg_to_rad(angles[i])
+		for j in 2:
+			var side: float = _avoid_side if j == 0 else -_avoid_side
+			var candidate: Vector3 = direction.rotated(Vector3.UP, angle * side)
+			if not _sweep_hits(candidate, 9):
+				_avoid_side = side
+				return candidate
+	return direction
 
 
 func _update_stuck_recovery(delta: float) -> void:

@@ -182,4 +182,4 @@ func _on_reactor_area_body_entered(body: Node3D) -> void:
 func _on_exit_area_body_entered(body: Node3D) -> void:
 	if body != self or not saida_liberada:
 		return
-	get_tree().change_scene_to_file("res://scenes/victory.tscn")
+	get_tree().call_deferred("change_scene_to_file", "res://scenes/victory.tscn")
