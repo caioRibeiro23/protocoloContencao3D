@@ -1,11 +1,5 @@
 extends CanvasLayer
 
-# Integrante 4. HUD em cena separada para não editar player.tscn junto com o controlador.
-# CoreCounter mostra os núcleos no formato 0/3.
-# StaminaBar reflete a corrida do jogador (valor cheio = 100).
-# Crosshair é a mira do centro da tela.
-# Quem altera os valores é o jogador ou o main; esta cena só exibe.
-
 @onready var core_counter: Label = $CoreCounter
 @onready var stamina_bar: ProgressBar = $StaminaBar
 

@@ -1,9 +1,5 @@
 extends Control
 
-# Integrante 4. Derrota, quando o inimigo captura o jogador.
-# Tentar de novo: get_tree().change_scene_to_file("res://scenes/main.tscn")
-# Menu: get_tree().change_scene_to_file("res://scenes/title_screen.tscn")
-
 
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
