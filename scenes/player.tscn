@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://ck8n2wq5m4p3a" path="res://scripts/player.gd" id="1_player"]
 [ext_resource type="PackedScene" uid="uid://b0j3pflvtft4d" path="res://scenes/hud.tscn" id="2_hud"]
+[ext_resource type="AudioStream" uid="uid://b4ce26lc6rdjp" path="res://assets/audio/tick_002.ogg" id="3_qhqgy"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
@@ -38,3 +39,6 @@ collide_with_areas = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, -1.1)
 
 [node name="HUD" parent="." unique_id=1398578008 instance=ExtResource("2_hud")]
+
+[node name="FlashlightAudio" type="AudioStreamPlayer" parent="." unique_id=1605205786]
+stream = ExtResource("3_qhqgy")

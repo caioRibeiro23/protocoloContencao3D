@@ -26,6 +26,7 @@ var held_object: RigidBody3D = null
 @onready var nucleos_counter: Label = $HUD/CoreCounter
 @onready var interact_ray: RayCast3D = $Head/InteractRay
 @onready var hold_position: Marker3D = $Head/HoldPosition
+@onready var flashlight_audio: AudioStreamPlayer = $FlashlightAudio
 
 func _ready() -> void:
 	# Esconde o cursor enquanto a fase está aberta.
@@ -42,6 +43,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	# F liga e desliga o SpotLight que já está na cabeça.
 	if event.is_action_pressed("flashlight"):
 		flashlight.visible = not flashlight.visible
+		flashlight_audio.play()
 		return
 	# Esc devolve o mouse para conseguir parar o jogo. Esc de novo prende outra vez.
 	if event.is_action_pressed("ui_cancel"):

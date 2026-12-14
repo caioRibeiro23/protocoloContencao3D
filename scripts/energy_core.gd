@@ -19,5 +19,10 @@ func _process(delta: float) -> void:
 func _on_body_entered(body: Node3D) -> void:
 	if not body.is_in_group("player"):
 		return
+	set_deferred("monitoring", false)
+	visible = false
 	body.collect_nucleo()
+	if has_node("PickupAudio") and $PickupAudio.stream != null:
+		$PickupAudio.play()
+		await $PickupAudio.finished
 	queue_free()

@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://crvm7dn2bhuq1"]
 
 [ext_resource type="Script" uid="uid://cjqwv6eaxkfwx" path="res://scripts/light_crate.gd" id="1_crate"]
+[ext_resource type="AudioStream" uid="uid://bpppg82m6gawn" path="res://assets/audio/impactWood_light_003.ogg" id="2_pug5p"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_crate"]
 size = Vector3(0.55, 0.7, 0.55)
@@ -29,5 +30,8 @@ shape = SubResource("BoxShape3D_crate")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=936513801]
 mesh = SubResource("CylinderMesh_crate")
+
+[node name="ImpactAudio" type="AudioStreamPlayer3D" parent="." unique_id=1786978624]
+stream = ExtResource("2_pug5p")
 
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]
