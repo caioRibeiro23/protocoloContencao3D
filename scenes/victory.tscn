@@ -1,9 +1,8 @@
-[gd_scene format=3 uid="uid://bqul6bm1agto0"]
+[gd_scene format=3 uid="uid://u2vx4k8a3g7ht"]
 
-[ext_resource type="Script" uid="uid://ipvvwc80jevw" path="res://scripts/victory.gd" id="1_win"]
-[ext_resource type="AudioStream" uid="uid://cyugxn4a2qbb" path="res://assets/audio/confirmation_002.ogg" id="2_faxov"]
+[ext_resource type="Script" uid="uid://h8jm2z6q4w5fg" path="res://scripts/victory.gd" id="1_win"]
 
-[node name="Victory" type="Control" unique_id=1754670073]
+[node name="Victory" type="Control"]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -12,7 +11,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_win")
 
-[node name="Background" type="ColorRect" parent="." unique_id=599472055]
+[node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -21,9 +20,9 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.02, 0.06, 0.07, 1)
 
-[node name="Label" type="Label" parent="." unique_id=406912805]
+[node name="Label" type="Label" parent="."]
 layout_mode = 1
-anchors_preset = -1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.38
 anchor_right = 0.5
@@ -39,9 +38,9 @@ theme_override_font_sizes/font_size = 42
 text = "Contenção concluída"
 horizontal_alignment = 1
 
-[node name="MenuButton" type="Button" parent="." unique_id=116674226]
+[node name="MenuButton" type="Button" parent="."]
 layout_mode = 1
-anchors_preset = -1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.58
 anchor_right = 0.5
@@ -55,8 +54,24 @@ grow_vertical = 2
 theme_override_font_sizes/font_size = 22
 text = "MENU"
 
-[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=332692323]
-stream = ExtResource("2_faxov")
-autoplay = true
+[node name="Credits" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -520.0
+offset_top = -96.0
+offset_right = 520.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.6, 0.7, 0.75, 1)
+theme_override_font_sizes/font_size = 20
+text = "Criadores: Bernardo Rigolon, Caio Ribeiro, Gabriel Toledo e Vinicius Campos
+Sons: Kenney (www.kenney.nl)"
+horizontal_alignment = 1
+vertical_alignment = 2
 
 [connection signal="pressed" from="MenuButton" to="." method="_on_menu_button_pressed"]

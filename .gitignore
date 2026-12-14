@@ -4,6 +4,7 @@
 
 # Executável de exportação (a pasta build/ fica no repositório)
 build/*
+!build/ProtocoloDeContencao.x86_64
 !build/.gitkeep
 
 # OS / editor

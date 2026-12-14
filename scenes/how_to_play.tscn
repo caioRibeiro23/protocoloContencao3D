@@ -1,0 +1,61 @@
+[gd_scene format=3 uid="uid://c1sfr4rlm5d7f"]
+
+[ext_resource type="Script" uid="uid://bxs3ei4701iy7" path="res://scripts/how_to_play.gd" id="1_howto"]
+
+[node name="HowToPlay" type="Control" unique_id=47672067]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_howto")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1654037699]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.05, 1)
+
+[node name="Center" type="CenterContainer" parent="." unique_id=523997282]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Column" type="VBoxContainer" parent="Center" unique_id=1258140855]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="Title" type="Label" parent="Center/Column" unique_id=1169399207]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 48
+text = "Como Jogar"
+horizontal_alignment = 1
+
+[node name="Text" type="RichTextLabel" parent="Center/Column" unique_id=309022629]
+custom_minimum_size = Vector2(900, 0)
+layout_mode = 2
+theme_override_colors/default_color = Color(0.85, 0.88, 0.92, 1)
+theme_override_font_sizes/normal_font_size = 28
+bbcode_enabled = true
+text = "[center]O experimento escapou, inicie o protocolo de contenção imediatamente. Recolha os 3 [color=#59e6ff]núcleos de energia[/color], ative o reator e escape da sala pela luz vermelha.
+
+[color=#e61a1a]Não olhe para ele, ele não é humano[/color][/center]"
+fit_content = true
+scroll_active = false
+
+[node name="BackButton" type="Button" parent="Center/Column" unique_id=1659792884]
+custom_minimum_size = Vector2(180, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 24
+text = "VOLTAR"
+
+[connection signal="pressed" from="Center/Column/BackButton" to="." method="_on_back_button_pressed"]

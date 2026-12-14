@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://dswn8eg3cjvr2" path="res://scenes/heavy_crate.tscn" id="5_heavy"]
 [ext_resource type="PackedScene" uid="uid://yi2oekusds3c" path="res://scenes/energy_core.tscn" id="6_core"]
 [ext_resource type="Script" uid="uid://cjh343qsiqgug" path="res://scripts/exit_door.gd" id="7_exitdoor"]
+[ext_resource type="PackedScene" path="res://scenes/core_cage.tscn" id="8_tipki"]
 
 [sub_resource type="Environment" id="Environment_lab"]
 background_mode = 1
@@ -1480,3 +1481,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 26)
 light_color = Color(1, 0.25, 0.2, 1)
 light_energy = 0.8
 omni_range = 7.0
+
+[node name="CoreCage" parent="Laboratory" unique_id=701939513 instance=ExtResource("8_tipki")]

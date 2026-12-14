@@ -1,14 +1,7 @@
 extends RigidBody3D
 
-# Integrante 1. Caixa pesada que abre caminho.
-# Massa alta e rotação travada na cena. Não entra no grab.
-# O jogador empurra com o corpo: no contato, aplicar impulso neste RigidBody.
-# Grupo heavy_prop.
 @export var push_force: float = 250.0
 
-# Anti-prisão: depois de empurrada o bastante e com o jogador já do outro lado dela,
-# a caixa trava no lugar. Assim não dá para empurrá-la de volta contra a porta
-# e ficar trancado dentro da sala.
 @export var lock_min_travel: float = 1.4
 @export var lock_player_margin: float = 0.9
 

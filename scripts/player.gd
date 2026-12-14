@@ -115,7 +115,6 @@ func _physics_process(delta: float) -> void:
 		_alert_enemy_with_beam()
 
 
-# Enquanto corre, avisa o robô se ele estiver perto. O método hear é do integrante 2.
 func _alert_nearby_enemy(delta: float) -> void:
 	noise_timer -= delta
 	if noise_timer > 0.0:
@@ -128,7 +127,6 @@ func _alert_nearby_enemy(delta: float) -> void:
 	noise_timer = 0.5
 	enemy.hear(global_position)
 
-# Feixe no robô, sem parede na frente, pede perseguição. O alert() é do integrante 2.
 func _alert_enemy_with_beam() -> void:
 	var enemy := get_tree().get_first_node_in_group("enemy")
 	if enemy == null or not enemy.has_method("alert"):
